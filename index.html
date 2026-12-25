@@ -141,7 +141,7 @@
       <p class="lede">Paper deadlines of the conferences I keep track of. All are real-time, embedded or systems venues
         with a BK21+ IF in <a href="https://gist.github.com/Pusnow/6eb933355b5cb8d31ef1abcb3c3e1206">Pusnow&rsquo;s list</a>.
         Nearest first.</p>
-      <p class="now" id="now"></p>
+      <p class="now"></p>
     </header>
 
     <div class="list" id="list">
@@ -167,16 +167,16 @@
       <h1 id="b-name"></h1>
       <p class="big-desc" id="b-desc"></p>
       <div class="units" id="b-units">
-        <div class="u"><div class="n" id="b-d">--</div><div class="l">Days</div></div>
-        <div class="u"><div class="n" id="b-h">--</div><div class="l">Hours</div></div>
-        <div class="u"><div class="n" id="b-m">--</div><div class="l">Min</div></div>
-        <div class="u"><div class="n" id="b-s">--</div><div class="l">Sec</div></div>
+        <div class="u"><div class="n">--</div><div class="l">Days</div></div>
+        <div class="u"><div class="n">--</div><div class="l">Hours</div></div>
+        <div class="u"><div class="n">--</div><div class="l">Min</div></div>
+        <div class="u"><div class="n">--</div><div class="l">Sec</div></div>
       </div>
       <p class="closed" id="b-closed" hidden>Deadline passed</p>
       <p class="big-date"><span id="b-date"></span><span class="tag" id="b-est">est.</span></p>
       <p class="big-kst" id="b-kst"></p>
       <p class="big-meta"><span id="b-meta"></span> &middot; <a id="b-site" target="_blank" rel="noopener">Conference site</a></p>
-      <p class="now" id="b-now"></p>
+      <p class="now"></p>
     </div>
   </main>
 
@@ -304,20 +304,18 @@
       },
     ];
 
-    const pad = (n) => String(n).padStart(2, '0');
     const DAY = 86400000;
-    const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const LIST_TITLE = document.title;
-    const NOW_FMT = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
-    });
     const $ = (id) => document.getElementById(id);
+    const pad = (n) => String(n).padStart(2, '0');
+    const nameOf = (d) => `${d.conf} ${d.year}`;
+    const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-    // URL fragment of an entry, so 'MobiCom' + '2027 (winter)' gives 'mobicom-2027-winter'. A bare venue
-    // ('#mobicom') or an edition that is no longer listed opens the venue's next deadline.
-    const slugOf = (d) => `${d.conf} ${d.year}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const venueOf = (d) => d.conf.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    // Open deadlines first, nearest first; passed ones at the end.
+    function sorted() {
+      const now = Date.now();
+      return [...DEADLINES].sort((a, b) => ((a.when <= now) - (b.when <= now)) || (a.when - b.when));
+    }
 
     function classify(diff) {
       if (diff <= 0) return 'passed';
@@ -326,50 +324,43 @@
       return '';
     }
 
+    // Days, hours, minutes and seconds.
+    const split = (ms) => [ms / DAY, ms / 3600000 % 24, ms / 60000 % 60, ms / 1000 % 60].map(Math.floor);
+
     function fmtLeft(diff) {
       if (diff <= 0) return 'passed';
-      const d = Math.floor(diff / DAY);
-      const h = Math.floor((diff % DAY) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      return `${d > 0 ? d + 'd ' : ''}${pad(h)}:${pad(m)}:${pad(s)}`;
+      const [d, ...hms] = split(diff);
+      return (d ? `${d}d ` : '') + hms.map(pad).join(':');
     }
 
-    function kstStr(when) {
-      const k = new Date(when + 9 * 3600000);
-      return `KST ${k.getUTCFullYear()}-${pad(k.getUTCMonth() + 1)}-${pad(k.getUTCDate())} ${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())}`;
+    // Korea is at UTC+9 all year, so the ISO text of the shifted instant holds the local date and time.
+    function kst(ms) {
+      const t = new Date(ms + 9 * 3600000);
+      const [day, time] = t.toISOString().split(/[T.]/);
+      return { day, time, hm: time.slice(0, 5), weekday: t.toUTCString().slice(0, 3) };
     }
 
-    function kstLong(when) {
-      const k = new Date(when + 9 * 3600000);
-      return `${k.getUTCFullYear()}-${pad(k.getUTCMonth() + 1)}-${pad(k.getUTCDate())} (${WEEKDAYS[k.getUTCDay()]}) ${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())} KST`;
-    }
-
+    // The countdowns are filled in by tick().
     function render() {
-      const list = $('list');
-      const now = Date.now();
-      const items = DEADLINES
-        .map(d => ({ ...d, diff: d.when - now }))
-        .sort((a, b) => ((a.diff <= 0) - (b.diff <= 0)) || (a.when - b.when));
-      for (const it of items) {
+      for (const d of sorted()) {
+        const { day, hm } = kst(d.when);
         const row = document.createElement('div');
-        row.className = `row ${classify(it.diff)}`;
-        row.dataset.when = it.when;
+        row.dataset.when = d.when;
         row.innerHTML = `
           <div>
-            <div class="name"><a href="${it.confUrl}" target="_blank" rel="noopener">${it.conf} ${it.year}</a></div>
-            <div class="desc">${it.desc}</div>
-            <div class="meta">${it.confDates} · BK21+ IF ${it.bk}</div>
+            <div class="name"><a href="${d.confUrl}" target="_blank" rel="noopener">${nameOf(d)}</a></div>
+            <div class="desc">${d.desc}</div>
+            <div class="meta">${d.confDates} · BK21+ IF ${d.bk}</div>
           </div>
           <div>
-            <div class="date">${it.estimated ? '~ ' : ''}${it.dateStr}</div>
-            <div class="kst">${kstStr(it.when)}</div>
-            ${it.estimated ? '<span class="tag">est.</span>' : ''}
+            <div class="date">${d.estimated ? '~ ' : ''}${d.dateStr}</div>
+            <div class="kst">KST ${day} ${hm}</div>
+            ${d.estimated ? '<span class="tag">est.</span>' : ''}
           </div>
           <div class="countdown">
-            <a class="left" href="#${slugOf(it)}" title="Open this countdown on its own page">${fmtLeft(it.diff)}</a>
+            <a class="left" href="#${slug(nameOf(d))}" title="Open this countdown on its own page"></a>
           </div>`;
-        list.appendChild(row);
+        $('list').appendChild(row);
       }
     }
 
@@ -377,15 +368,13 @@
     let current = null;
     let listScroll = 0;
 
+    // '#mobicom-2027-winter' is one entry. A bare venue ('#mobicom') or an edition that is no longer listed
+    // opens the venue's next deadline.
     function findEntry(hash) {
       const key = hash.slice(1).toLowerCase();
-      if (!key) return null;
-      const exact = DEADLINES.find(d => slugOf(d) === key);
-      if (exact) return exact;
-      const now = Date.now();
-      return DEADLINES
-        .filter(d => key === venueOf(d) || key.startsWith(venueOf(d) + '-'))
-        .sort((a, b) => ((a.when <= now) - (b.when <= now)) || (a.when - b.when))[0] || null;
+      const entries = sorted();
+      return entries.find((d) => slug(nameOf(d)) === key)
+        ?? entries.find((d) => `${key}-`.startsWith(`${slug(d.conf)}-`));
     }
 
     function showView() {
@@ -403,12 +392,13 @@
       current = entry;
       $('wrap').hidden = true;
       $('big').hidden = false;
-      document.title = `${entry.conf} ${entry.year} paper deadline`;
-      $('b-name').textContent = `${entry.conf} ${entry.year}`;
+      document.title = `${nameOf(entry)} paper deadline`;
+      const { day, weekday, hm } = kst(entry.when);
+      $('b-name').textContent = nameOf(entry);
       $('b-desc').textContent = entry.desc;
       $('b-date').textContent = (entry.estimated ? '~ ' : '') + entry.dateStr;
       $('b-est').hidden = !entry.estimated;
-      $('b-kst').textContent = kstLong(entry.when);
+      $('b-kst').textContent = `${day} (${weekday}) ${hm} KST`;
       $('b-meta').textContent = `${entry.confDates} · BK21+ IF ${entry.bk}`;
       $('b-site').href = entry.confUrl;
       window.scrollTo(0, 0);
@@ -417,31 +407,19 @@
 
     function tick() {
       const now = Date.now();
-      document.querySelectorAll('.row[data-when]').forEach(row => {
-        const diff = Number(row.dataset.when) - now;
+      const { day, time } = kst(now);
+      document.querySelectorAll('.now').forEach((p) => { p.textContent = `Now ${day}, ${time} KST`; });
+      document.querySelectorAll('[data-when]').forEach((row) => {
+        const diff = row.dataset.when - now;
+        row.className = `row ${classify(diff)}`;
         row.querySelector('.left').textContent = fmtLeft(diff);
-        row.classList.remove('urgent', 'soon', 'passed');
-        const c = classify(diff);
-        if (c) row.classList.add(c);
       });
-      const nowText = `Now ${NOW_FMT.format(new Date())} KST`;
-      $('now').textContent = nowText;
-      if (current) {
-        const diff = current.when - now;
-        const big = $('big');
-        big.classList.remove('urgent', 'soon', 'passed');
-        const c = classify(diff);
-        if (c) big.classList.add(c);
-        $('b-units').hidden = diff <= 0;
-        $('b-closed').hidden = diff > 0;
-        if (diff > 0) {
-          $('b-d').textContent = pad(Math.floor(diff / DAY));
-          $('b-h').textContent = pad(Math.floor((diff % DAY) / 3600000));
-          $('b-m').textContent = pad(Math.floor((diff % 3600000) / 60000));
-          $('b-s').textContent = pad(Math.floor((diff % 60000) / 1000));
-        }
-        $('b-now').textContent = nowText;
-      }
+      if (!current) return;
+      const diff = current.when - now;
+      $('big').className = `big ${classify(diff)}`;
+      $('b-units').hidden = diff <= 0;
+      $('b-closed').hidden = diff > 0;
+      document.querySelectorAll('.n').forEach((el, i) => { el.textContent = pad(split(diff)[i]); });
     }
 
     render();
