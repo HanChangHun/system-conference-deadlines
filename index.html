@@ -11,8 +11,7 @@
     :root {
       --bg: #FBFBFA;
       --ink: #2F3437;
-      --muted: #787774;
-      --faint: #A5A29C;
+      --muted: #6E6D69;
       --line: #EAEAEA;
       --hover: #F4F3F0;
       --est-bg: #E1F3FE;  --est-ink: #1F6C9F;
@@ -28,7 +27,6 @@
         --bg: #24292E;
         --ink: #E1E4E8;
         --muted: #959DA5;
-        --faint: #6A737D;
         --line: #3A4047;
         --hover: #2B3036;
         --est-bg: #1F3A52;  --est-ink: #9CCBF0;
@@ -54,7 +52,7 @@
     header { margin-bottom: 36px; }
     h1 { font-size: 1.6rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
     .lede { color: var(--muted); margin-top: 6px; max-width: 62ch; }
-    .now { font: 0.8rem/1.4 var(--mono); color: var(--faint); margin-top: 10px; }
+    .now { font: 0.8rem/1.4 var(--mono); color: var(--muted); margin-top: 10px; }
 
     .list { border-top: 1px solid var(--line); }
     .row {
@@ -68,7 +66,7 @@
     .row:hover { background: var(--hover); }
     .head {
       font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
-      color: var(--faint); padding-top: 10px; padding-bottom: 10px;
+      color: var(--muted); padding-top: 10px; padding-bottom: 10px;
     }
     .head:hover { background: none; }
 
@@ -76,7 +74,7 @@
     .name a { text-decoration: none; border-bottom: 1px solid var(--line); }
     .name a:hover { border-bottom-color: var(--muted); }
     .desc { font-size: 0.88rem; margin-top: 2px; }
-    .meta { color: var(--faint); font-size: 0.76rem; margin-top: 4px; }
+    .meta { color: var(--muted); font-size: 0.76rem; margin-top: 4px; }
 
     .date { font: 500 0.88rem/1.5 var(--mono); }
     .kst { font: 0.76rem/1.5 var(--mono); color: var(--muted); margin-top: 2px; }
@@ -91,11 +89,11 @@
     .countdown a:hover { border-bottom-color: var(--muted); }
     .soon .countdown { color: var(--soon-ink); }
     .urgent .countdown { color: var(--urgent-ink); }
-    .passed .countdown { color: var(--faint); }
+    .passed .countdown { color: var(--muted); }
 
     footer { margin-top: 28px; color: var(--muted); font-size: 0.8rem; max-width: 70ch; }
     footer p + p { margin-top: 6px; }
-    footer .copy { color: var(--faint); margin-top: 14px; }
+    footer .copy { margin-top: 14px; }
 
     /* Single-deadline view */
     /* Page colors with a static gradient: soft light at the top left, a faint warm glow at the bottom right. */
@@ -109,20 +107,20 @@
     .back { align-self: flex-start; font-size: 0.85rem; color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
     .back:hover { border-bottom-color: var(--muted); }
     .big-inner { margin: auto; width: 100%; min-width: 0; max-width: 960px; text-align: center; padding: 32px 0 48px; }
-    .kicker { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+    .kicker { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
     .big h1 { font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1.15; margin-top: 8px; overflow-wrap: break-word; }
     .big-desc { color: var(--muted); margin-top: 8px; }
     .units { display: flex; justify-content: center; gap: clamp(16px, 5vw, 56px); margin: clamp(32px, 7vh, 64px) 0; }
     .u .n { font: 500 clamp(2.4rem, 11vw, 6.5rem)/1 var(--mono); font-variant-numeric: tabular-nums; }
-    .u .l { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-top: 12px; }
-    .closed { font: 500 1.4rem/1.4 var(--mono); color: var(--faint); margin: clamp(32px, 7vh, 64px) 0; }
+    .u .l { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-top: 12px; }
+    .closed { font: 500 1.4rem/1.4 var(--mono); color: var(--muted); margin: clamp(32px, 7vh, 64px) 0; }
     .big.soon .n { color: var(--soon-ink); }
     .big.urgent .n { color: var(--urgent-ink); }
     .big-date { font: 500 1rem/1.5 var(--mono); }
     .big-date .tag { margin: 0 0 0 8px; vertical-align: 2px; }
     .big-kst { font: 0.85rem/1.5 var(--mono); color: var(--muted); margin-top: 2px; }
-    .big-meta { color: var(--faint); font-size: 0.8rem; margin-top: 16px; }
-    .big-meta a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+    .big-meta { color: var(--muted); font-size: 0.8rem; margin-top: 16px; }
+    .big-meta a { text-decoration: none; border-bottom: 1px solid var(--line); }
     .big .now { margin-top: 8px; }
 
     @media (max-width: 760px) {
