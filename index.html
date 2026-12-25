@@ -181,22 +181,15 @@
   </main>
 
   <script>
-    // ---- Time helpers (each returns the deadline as UTC epoch ms) ----
-    // "Date X AoE" (UTC-12) ends at X+1 11:59:59.999 UTC.
-    const aoe = (ymd) => {
-      const [y,m,d] = ymd.split('-').map(Number);
-      return Date.UTC(y, m-1, d+1, 11, 59, 59, 999);
-    };
-    // 17:00 US Pacific standard time (UTC-8) on X = X+1 01:00 UTC.
-    const pst5pm = (ymd) => {
-      const [y,m,d] = ymd.split('-').map(Number);
-      return Date.UTC(y, m-1, d+1, 1, 0, 0, 0);
-    };
-    // 17:59 US Eastern standard time (UTC-5) on X = X 22:59 UTC.
-    const est559pm = (ymd) => {
-      const [y,m,d] = ymd.split('-').map(Number);
-      return Date.UTC(y, m-1, d, 22, 59, 0, 0);
-    };
+    // A deadline as its CFP states it: the instant (UTC epoch ms) and the text shown for it.
+    const at = (ymd, time, label) => ({
+      when: Date.parse(ymd + time),
+      dateStr: `${new Date(ymd).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' })} ${label}`,
+    });
+    const aoe = (ymd) => at(ymd, 'T23:59:59.999-12:00', 'AoE');
+    // US standard time, so only for deadlines from early November to mid-March.
+    const est559pm = (ymd) => at(ymd, 'T17:59-05:00', '17:59 EST');
+    const pst5pm = (ymd) => at(ymd, 'T17:00-08:00', '17:00 PST');
 
     // Venues with a BK21+ IF in Pusnow's list of top CS conferences. For a venue whose last deadline has
     // passed, the next edition's deadline is shown, estimated from the previous one until its CFP is out.
@@ -207,49 +200,49 @@
         desc: 'Mobile systems, applications and services (ACM SIGMOBILE)',
         confUrl: 'https://www.sigmobile.org/mobisys/2027/',
         confDates: '2028 · TBA',
-        when: aoe('2027-12-03'), dateStr: 'Dec 3, 2027 AoE', estimated: true,
+        ...aoe('2027-12-03'), estimated: true,
       },
       {
         conf: 'OSDI', year: '2028', bk: 4,
         desc: 'Operating systems design and implementation (USENIX)',
         confUrl: 'https://www.usenix.org/conference/osdi27',
         confDates: 'Jul 10–12, 2028 · Seattle, WA',
-        when: est559pm('2027-12-07'), dateStr: 'Dec 7, 2027 17:59 EST', estimated: true,
+        ...est559pm('2027-12-07'), estimated: true,
       },
       {
         conf: 'ATC', year: '2027', bk: 3,
         desc: 'Practical computer systems (ACM SIGOPS, successor to USENIX ATC)',
         confUrl: 'https://atc.sigops.org/2027/',
         confDates: 'Jun 28 – Jul 1, 2027 · Rennes, France',
-        when: aoe('2027-01-19'), dateStr: 'Jan 19, 2027 AoE',
+        ...aoe('2027-01-19'),
       },
       {
         conf: 'MobiCom', year: '2027 (winter)', bk: 4,
         desc: 'Mobile computing and wireless networking (ACM SIGMOBILE)',
         confUrl: 'https://sigmobile.org/mobicom/2027/',
         confDates: 'Oct 18–22, 2027 · Athens, Greece',
-        when: aoe('2027-03-12'), dateStr: 'Mar 12, 2027 AoE', estimated: true,
+        ...aoe('2027-03-12'), estimated: true,
       },
       {
         conf: 'MobiCom', year: '2028 (summer)', bk: 4,
         desc: 'Mobile computing and wireless networking (ACM SIGMOBILE)',
         confUrl: 'https://sigmobile.org/mobicom/2027/',
         confDates: '2028 · TBA',
-        when: aoe('2027-09-01'), dateStr: 'Sep 1, 2027 AoE', estimated: true,
+        ...aoe('2027-09-01'), estimated: true,
       },
       {
         conf: 'EMSOFT', year: '2027', bk: 2,
         desc: 'Embedded software and real-time embedded systems (ESWEEK)',
         confUrl: 'https://esweek.org/',
         confDates: 'Oct 10–15, 2027 · Long Beach, CA',
-        when: aoe('2027-03-29'), dateStr: 'Mar 29, 2027 AoE',
+        ...aoe('2027-03-29'),
       },
       {
         conf: 'SOSP', year: '2027', bk: 4,
         desc: 'Operating systems principles (ACM SIGOPS)',
         confUrl: 'https://www.sosp.org/',
         confDates: 'Nov 30 – Dec 3, 2027 · Vancouver, Canada',
-        when: aoe('2027-03-31'), dateStr: 'Mar 31, 2027 AoE', estimated: true,
+        ...aoe('2027-03-31'), estimated: true,
       },
       {
         // Back to one deadline a year from 2028, date not announced. April is the earlier of the two 2027 cycles.
@@ -257,21 +250,21 @@
         desc: 'Architecture, programming languages and operating systems (ACM)',
         confUrl: 'https://www.asplos-conference.org/',
         confDates: '2028 · TBA',
-        when: aoe('2027-04-14'), dateStr: 'Apr 14, 2027 AoE', estimated: true,
+        ...aoe('2027-04-14'), estimated: true,
       },
       {
         conf: 'EuroSys', year: '2028 (spring)', bk: 2,
         desc: 'Computer systems research (ACM SIGOPS EuroSys)',
         confUrl: 'https://www.eurosys.org/',
         confDates: '2028 · TBA',
-        when: aoe('2027-05-13'), dateStr: 'May 13, 2027 AoE', estimated: true,
+        ...aoe('2027-05-13'), estimated: true,
       },
       {
         conf: 'EuroSys', year: '2028 (fall)', bk: 2,
         desc: 'Computer systems research (ACM SIGOPS EuroSys)',
         confUrl: 'https://www.eurosys.org/',
         confDates: '2028 · TBA',
-        when: aoe('2027-09-23'), dateStr: 'Sep 23, 2027 AoE', estimated: true,
+        ...aoe('2027-09-23'), estimated: true,
       },
       {
         conf: 'RTSS', year: '2027', bk: 4,
@@ -279,35 +272,35 @@
         confUrl: 'https://2027.rtss.org/',
         confDates: 'Nov 30 – Dec 3, 2027 · Naples, Italy',
         // The site does not state the time zone yet; AoE as in 2026.
-        when: aoe('2027-05-27'), dateStr: 'May 27, 2027 AoE',
+        ...aoe('2027-05-27'),
       },
       {
         conf: 'SenSys', year: '2028 (first deadline)', bk: 3,
         desc: 'Embedded AI and sensing systems (ACM/IEEE)',
         confUrl: 'https://sensys.acm.org/',
         confDates: 'Spring 2028 · CPS-IoT Week · Singapore',
-        when: aoe('2027-06-04'), dateStr: 'Jun 4, 2027 AoE', estimated: true,
+        ...aoe('2027-06-04'), estimated: true,
       },
       {
         conf: 'SenSys', year: '2028 (second deadline)', bk: 3,
         desc: 'Embedded AI and sensing systems (ACM/IEEE)',
         confUrl: 'https://sensys.acm.org/',
         confDates: 'Spring 2028 · CPS-IoT Week · Singapore',
-        when: aoe('2027-11-04'), dateStr: 'Nov 4, 2027 AoE', estimated: true,
+        ...aoe('2027-11-04'), estimated: true,
       },
       {
         conf: 'RTAS', year: '2028', bk: 2,
         desc: 'Real-time and embedded technology and applications (IEEE)',
         confUrl: 'https://2027.rtas.org/',
         confDates: 'Spring 2028 · CPS-IoT Week · Singapore',
-        when: aoe('2027-11-04'), dateStr: 'Nov 4, 2027 AoE', estimated: true,
+        ...aoe('2027-11-04'), estimated: true,
       },
       {
         conf: 'DAC', year: '2028', bk: 3,
         desc: 'Design automation for chips and electronic systems (ACM/IEEE)',
         confUrl: 'https://dac.com/',
         confDates: 'Jun 25–28, 2028 · San Jose, CA',
-        when: pst5pm('2027-11-17'), dateStr: 'Nov 17, 2027 17:00 PST', estimated: true,
+        ...pst5pm('2027-11-17'), estimated: true,
       },
     ];
 
