@@ -89,7 +89,6 @@
     .countdown { text-align: right; font: 500 0.95rem/1.5 var(--mono); white-space: nowrap; }
     .countdown a { text-decoration: none; border-bottom: 1px solid var(--line); }
     .countdown a:hover { border-bottom-color: var(--muted); }
-    .countdown .sub { font-size: 0.74rem; color: var(--muted); }
     .soon .countdown { color: var(--soon-ink); }
     .urgent .countdown { color: var(--urgent-ink); }
     .passed .countdown { color: var(--faint); }
@@ -376,7 +375,6 @@
           </div>
           <div class="countdown">
             <a class="left" href="#${slugOf(it)}" title="Open this countdown on its own page">${fmtLeft(it.diff)}</a>
-            <div class="sub"></div>
           </div>`;
         list.appendChild(row);
       }
@@ -429,7 +427,6 @@
       document.querySelectorAll('.row[data-when]').forEach(row => {
         const diff = Number(row.dataset.when) - now;
         row.querySelector('.left').textContent = fmtLeft(diff);
-        row.querySelector('.sub').textContent = diff > 0 && diff < DAY ? 'today' : '';
         row.classList.remove('urgent', 'soon', 'passed');
         const c = classify(diff);
         if (c) row.classList.add(c);
