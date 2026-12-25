@@ -105,7 +105,7 @@
       min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
       padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left));
     }
-    .back { align-self: flex-start; font-size: 0.85rem; color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+    .back { align-self: flex-start; font-size: 0.85rem; text-decoration: none; border-bottom: 1px solid var(--line); }
     .back:hover { border-bottom-color: var(--muted); }
     .big-inner { margin: auto; width: 100%; min-width: 0; max-width: 960px; text-align: center; padding: 32px 0 48px; }
     .kicker { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -385,7 +385,7 @@
         document.title = LIST_TITLE;
         if (current) {
           window.scrollTo(0, listScroll);
-          document.querySelector(`.left[href="#${slug(nameOf(current))}"]`).focus({ preventScroll: true });
+          document.querySelector(`.left[href="#${slug(nameOf(current))}"]`).focus();
         }
         current = null;
         return;
