@@ -387,7 +387,7 @@
     let listScroll = 0;
 
     function findEntry(hash) {
-      const key = decodeURIComponent(hash.replace(/^#/, '')).toLowerCase();
+      const key = hash.slice(1).toLowerCase();
       if (!key) return null;
       const exact = DEADLINES.find(d => slugOf(d) === key);
       if (exact) return exact;
