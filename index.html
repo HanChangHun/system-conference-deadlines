@@ -378,12 +378,14 @@
     function showView() {
       const entry = findEntry(location.hash);
       if (!entry) {
-        const wasBig = current !== null;
-        current = null;
         $('big').hidden = true;
         $('wrap').hidden = false;
         document.title = LIST_TITLE;
-        if (wasBig) window.scrollTo(0, listScroll);
+        if (current) {
+          window.scrollTo(0, listScroll);
+          document.querySelector(`.left[href="#${slug(nameOf(current))}"]`).focus({ preventScroll: true });
+        }
+        current = null;
         return;
       }
       if (current === null) listScroll = window.scrollY;
