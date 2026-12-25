@@ -16,29 +16,29 @@ Single static `index.html` — open in a browser, or visit the deployed page:
 | ATC (ACM SIGOPS, successor to USENIX ATC) | 3 (USENIX ATC) | <https://atc.sigops.org/2027/call-for-papers/> |
 | EMSOFT (ESWEEK) | 2 | <https://esweek.org/emsoft_cfp/> |
 | SOSP | 4 | <https://sigops.org/s/conferences/sosp/2026/cfp.html> |
-| ASPLOS | 4 | <https://www.asplos-conference.org/> |
+| ASPLOS | 4 | <https://www.asplos-conference.org/>, [one deadline from 2028](https://www.sigops.org/2026/back-to-the-future-why-asplos-is-re-evaluating-the-multi-deadline-experiment/) |
 | EuroSys | 2 | <https://2027.eurosys.org/cfp.html> |
-| RTSS | 4 | <https://2026.rtss.org/> |
+| RTSS | 4 | <https://2027.rtss.org/> |
 | SenSys | 3 | <https://sensys.acm.org/2027/> |
 | RTAS | 2 | <https://2027.rtas.org/cfp/> |
 | DAC | 3 | <https://dac.com/2027/program/research-manuscript-submissions> |
 
 When a conference's latest deadline has passed, the next edition is listed. Venues with two deadlines a
-year (MobiCom, ASPLOS, EuroSys, SenSys) are listed once per deadline. Entries marked
+year (MobiCom, EuroSys, SenSys) are listed once per deadline. Entries marked
 **estimated** (shown in blue) are derived from the previous edition's deadline and are replaced
 with confirmed dates once the official CFP is published.
 
 ## Single-deadline view
 
-Select a countdown to open it on its own page, e.g. `#osdi-2027`. A bare venue such as `#mobicom` opens that
+Select a countdown to open it on its own page, e.g. `#rtss-2027`. A bare venue such as `#mobicom` opens that
 venue's next deadline, so the link keeps working after a deadline passes.
 
 ## Updating a deadline
 
-Edit the `DEADLINES` array in `index.html`. Use the `aoe('YYYY-MM-DD')`
-helper for "Anywhere on Earth" deadlines, `pst5pm('YYYY-MM-DD')` for
-DAC-style 5 PM Pacific deadlines and `est559pm('YYYY-MM-DD')` for USENIX-style 5:59 PM Eastern deadlines. Drop the `estimated: true` flag once the
-official CFP is announced.
+Edit the `DEADLINES` array in `index.html`. The helpers set both the countdown and the date shown:
+`...aoe('YYYY-MM-DD')` for "Anywhere on Earth" deadlines, `...pst5pm('YYYY-MM-DD')` for 5 PM Pacific (DAC) and
+`...est559pm('YYYY-MM-DD')` for 5:59 PM Eastern (USENIX). The last two are for standard time (early November to
+mid-March). Drop the `estimated: true` flag once the official date is out.
 
 ## License
 
