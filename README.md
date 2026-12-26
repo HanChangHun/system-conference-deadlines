@@ -1,10 +1,11 @@
 # System Conference Deadlines
 
-Live countdown to the paper deadlines of the conferences I keep track of. All are real-time, embedded or
-systems venues that have a BK21+ IF in [Pusnow's list of top CS conferences](https://gist.github.com/Pusnow/6eb933355b5cb8d31ef1abcb3c3e1206).
+[View the deadlines](https://hanchanghun.github.io/system-conference-deadlines/) or open `index.html` directly in a browser.
+The page shows live countdowns and Korea Standard Time (KST) for paper submissions.
+It runs without a build step or a server.
 
-Single static `index.html` — open in a browser, or visit the deployed page:
-<https://hanchanghun.github.io/System-Conference-Deadline/>.
+The main list covers real-time, embedded and systems venues with a BK21+ IF in
+[Pusnow's list of top CS conferences](https://gist.github.com/Pusnow/6eb933355b5cb8d31ef1abcb3c3e1206).
 
 ## Tracked conferences
 
@@ -32,6 +33,17 @@ with confirmed dates once the official CFP is published.
 
 Select a countdown to open it on its own page, e.g. `#rtss-2027`. A bare venue such as `#mobicom` opens that
 venue's next deadline, so the link keeps working after a deadline passes.
+
+## Past deadlines
+
+[ICCAD 2026](https://hanchanghun.github.io/system-conference-deadlines/#iccad-2026) preserves the paper submission
+deadline from `iccad-countdown`, April 15, 2026 at 20:59:00 KST. It appears under **Past deadlines**.
+The [ICCAD shortcut](https://hanchanghun.github.io/system-conference-deadlines/#iccad) opens the archived edition
+until a new ICCAD deadline is added to `DEADLINES`. The year-specific link always opens the 2026 edition.
+
+To retain a past edition, move its entry from `DEADLINES` to the front of `ARCHIVE` in `index.html`.
+Keep the archive in reverse chronological order. Each archived entry needs a conference name, year,
+description and exact deadline (`conf`, `year`, `desc` and `when`).
 
 ## Updating a deadline
 

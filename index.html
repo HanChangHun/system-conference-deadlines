@@ -6,7 +6,7 @@
   <meta name="description" content="Paper deadlines of the real-time, embedded and systems conferences I keep track of, with a live countdown in KST.">
   <meta name="theme-color" content="#FBFBFA" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#24292E" media="(prefers-color-scheme: dark)">
-  <title>Systems Paper Deadlines</title>
+  <title>System Conference Deadlines</title>
   <style>
     :root {
       --bg: #FBFBFA;
@@ -91,6 +91,11 @@
     .urgent .countdown { color: var(--urgent-ink); }
     .passed .countdown { color: var(--muted); }
 
+    .archive { display: flex; gap: 8px 16px; flex-wrap: wrap; margin-top: 24px; font-size: 0.88rem; }
+    .archive span { color: var(--muted); }
+    .archive a { text-underline-offset: 3px; text-decoration-color: var(--line); }
+    .archive a:hover { text-decoration-color: var(--muted); }
+
     footer { margin-top: 28px; color: var(--muted); font-size: 0.8rem; max-width: 70ch; }
     footer p + p { margin-top: 6px; }
     footer .copy { margin-top: 14px; }
@@ -136,8 +141,8 @@
 <body>
   <div class="wrap" id="wrap">
     <header>
-      <h1>Systems paper deadlines</h1>
-      <p class="lede">Paper deadlines of the conferences I keep track of. All are real-time, embedded or systems venues
+      <h1>System Conference Deadlines</h1>
+      <p class="lede">Upcoming paper deadlines for real-time, embedded and systems conferences
         with a BK21+ IF in <a href="https://gist.github.com/Pusnow/6eb933355b5cb8d31ef1abcb3c3e1206">Pusnow&rsquo;s list</a>.
         Nearest first.</p>
       <p class="now"></p>
@@ -151,6 +156,10 @@
       </div>
       <noscript><p class="row">This list needs JavaScript.</p></noscript>
     </div>
+
+    <nav class="archive" id="archive" aria-label="Past deadlines" hidden>
+      <span>Past deadlines</span>
+    </nav>
 
     <footer>
       <p>Abstract registration is usually due up to a week before the paper deadline.</p>
@@ -175,7 +184,7 @@
       <p class="closed" id="b-closed" hidden>Deadline passed</p>
       <p class="big-date"><span id="b-date"></span><span class="tag" id="b-est">est.</span></p>
       <p class="big-kst" id="b-kst"></p>
-      <p class="big-meta"><span id="b-meta"></span> &middot; <a id="b-site" target="_blank" rel="noopener">Conference site</a></p>
+      <p class="big-meta" id="b-details"><span id="b-meta"></span> &middot; <a id="b-site" target="_blank" rel="noopener">Conference site</a></p>
       <p class="now"></p>
     </div>
   </main>
@@ -304,6 +313,15 @@
       },
     ];
 
+    // Retain the original submission time from iccad-countdown, down to the second.
+    const ARCHIVE = [
+      {
+        conf: 'ICCAD', year: '2026',
+        desc: 'Paper submission',
+        when: Date.parse('2026-04-15T20:59:00+09:00'),
+      },
+    ];
+
     const DAY = 86400000;
     const LIST_TITLE = document.title;
     const $ = (id) => document.getElementById(id);
@@ -362,19 +380,27 @@
           </div>`;
         $('list').appendChild(row);
       }
+      for (const d of ARCHIVE) {
+        const link = document.createElement('a');
+        link.href = '#' + slug(nameOf(d));
+        link.textContent = nameOf(d);
+        $('archive').appendChild(link);
+      }
+      $('archive').hidden = ARCHIVE.length === 0;
     }
 
     // ---- Single-deadline view ----
     let current = null;
     let listScroll = 0;
 
-    // '#mobicom-2027-winter' is one entry. A bare venue ('#mobicom') or an edition that is no longer listed
-    // opens the venue's next deadline.
+    // Exact links include archived editions. A bare venue prefers the next listed deadline
+    // and falls back to its newest archived edition when no cycle is listed.
     function findEntry(hash) {
       const key = hash.slice(1).toLowerCase();
       const entries = sorted();
-      return entries.find((d) => slug(nameOf(d)) === key)
-        ?? entries.find((d) => `${key}-`.startsWith(`${slug(d.conf)}-`));
+      return [...entries, ...ARCHIVE].find((d) => slug(nameOf(d)) === key)
+        ?? entries.find((d) => `${key}-`.startsWith(`${slug(d.conf)}-`))
+        ?? ARCHIVE.find((d) => slug(d.conf) === key);
     }
 
     function showView() {
@@ -385,7 +411,7 @@
         document.title = LIST_TITLE;
         if (current) {
           window.scrollTo(0, listScroll);
-          document.querySelector(`.left[href="#${slug(nameOf(current))}"]`).focus();
+          document.querySelector(`a[href="#${slug(nameOf(current))}"]`).focus();
         }
         current = null;
         return;
@@ -398,11 +424,16 @@
       const { day, weekday, hm } = kst(entry.when);
       $('b-name').textContent = nameOf(entry);
       $('b-desc').textContent = entry.desc;
-      $('b-date').textContent = (entry.estimated ? '~ ' : '') + entry.dateStr;
+      const localTime = `${day} (${weekday}) ${hm} KST`;
+      $('b-date').textContent = entry.dateStr ? (entry.estimated ? '~ ' : '') + entry.dateStr : localTime;
       $('b-est').hidden = !entry.estimated;
-      $('b-kst').textContent = `${day} (${weekday}) ${hm} KST`;
-      $('b-meta').textContent = `${entry.confDates} · BK21+ IF ${entry.bk}`;
-      $('b-site').href = entry.confUrl;
+      $('b-kst').hidden = !entry.dateStr;
+      $('b-kst').textContent = localTime;
+      $('b-details').hidden = !entry.confUrl;
+      if (entry.confUrl) {
+        $('b-meta').textContent = `${entry.confDates} · BK21+ IF ${entry.bk}`;
+        $('b-site').href = entry.confUrl;
+      }
       window.scrollTo(0, 0);
       tick();
     }
@@ -417,7 +448,7 @@
         row.querySelector('.left').textContent = fmtLeft(diff);
       });
       if (!current) return;
-      const diff = current.when - now;
+      const diff = ARCHIVE.includes(current) ? 0 : current.when - now;
       $('big').className = `big ${classify(diff)}`;
       $('b-units').hidden = diff <= 0;
       $('b-closed').hidden = diff > 0;
