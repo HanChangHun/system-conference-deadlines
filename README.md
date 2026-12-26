@@ -52,6 +52,12 @@ Edit the `DEADLINES` array in `index.html`. The helpers set both the countdown a
 `...est559pm('YYYY-MM-DD')` for 5:59 PM Eastern (USENIX). The last two are for standard time (early November to
 mid-March). Drop the `estimated: true` flag once the official date is out.
 
+## Offline checks
+
+Run `node --test test.js` with Node.js 18 or later. The tests run the inline script with a simulated clock
+and check time-zone conversions, calendar dates, links, archived editions and live sorting when deadlines
+pass. They require no browser, package installation or network connection.
+
 ## License
 
 MIT &mdash; see [LICENSE](LICENSE).

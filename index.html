@@ -191,10 +191,16 @@
 
   <script>
     // A deadline as its CFP states it: the instant (UTC epoch ms) and the text shown for it.
-    const at = (ymd, time, label) => ({
-      when: Date.parse(ymd + time),
-      dateStr: `${new Date(ymd).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' })} ${label}`,
-    });
+    const calendar = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+    function at(ymd, time, label) {
+      const day = new Date(ymd + 'T00:00:00Z');
+      const when = Date.parse(ymd + time);
+      // Reject impossible calendar dates instead of silently rolling them into the next month.
+      if (!Number.isFinite(when) || !Number.isFinite(+day) || day.toISOString().slice(0, 10) !== ymd) {
+        throw new RangeError(`Invalid deadline: ${ymd}${time}`);
+      }
+      return { when, dateStr: `${calendar.format(day)} ${label}` };
+    }
     const aoe = (ymd) => at(ymd, 'T23:59:59.999-12:00', 'AoE');
     // US standard time, so only for deadlines from early November to mid-March.
     const est559pm = (ymd) => at(ymd, 'T17:59-05:00', '17:59 EST');
@@ -327,11 +333,13 @@
     const $ = (id) => document.getElementById(id);
     const pad = (n) => String(n).padStart(2, '0');
     const nameOf = (d) => `${d.conf} ${d.year}`;
+    const metaOf = (d) => `${d.confDates} · BK21+ IF ${d.bk}`;
+    const dateOf = (d) => (d.estimated ? '~ ' : '') + d.dateStr;
     const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const fragmentOf = (d) => '#' + slug(nameOf(d));
 
     // Open deadlines first, nearest first; passed ones at the end.
-    function sorted() {
-      const now = Date.now();
+    function sorted(now = Date.now()) {
       return [...DEADLINES].sort((a, b) => ((a.when <= now) - (b.when <= now)) || (a.when - b.when));
     }
 
@@ -358,9 +366,10 @@
       return { day, time, hm: time.slice(0, 5), weekday: t.toUTCString().slice(0, 3) };
     }
 
-    // The countdowns are filled in by tick().
+    // Keep each row and its link alive when an open page crosses a deadline.
+    const rows = new Map();
     function render() {
-      for (const d of sorted()) {
+      for (const d of DEADLINES) {
         const { day, hm } = kst(d.when);
         const row = document.createElement('div');
         row.dataset.when = d.when;
@@ -368,21 +377,21 @@
           <div>
             <div class="name"><a href="${d.confUrl}" target="_blank" rel="noopener">${nameOf(d)}</a></div>
             <div class="desc">${d.desc}</div>
-            <div class="meta">${d.confDates} · BK21+ IF ${d.bk}</div>
+            <div class="meta">${metaOf(d)}</div>
           </div>
           <div>
-            <div class="date">${d.estimated ? '~ ' : ''}${d.dateStr}</div>
+            <div class="date">${dateOf(d)}</div>
             <div class="kst">KST ${day} ${hm}</div>
             ${d.estimated ? '<span class="tag">est.</span>' : ''}
           </div>
           <div class="countdown">
-            <a class="left" href="#${slug(nameOf(d))}" title="Open this countdown on its own page"></a>
+            <a class="left" href="${fragmentOf(d)}" title="Open this countdown on its own page"></a>
           </div>`;
-        $('list').appendChild(row);
+        rows.set(d, { row, left: row.querySelector('.left') });
       }
       for (const d of ARCHIVE) {
         const link = document.createElement('a');
-        link.href = '#' + slug(nameOf(d));
+        link.href = fragmentOf(d);
         link.textContent = nameOf(d);
         $('archive').appendChild(link);
       }
@@ -395,9 +404,9 @@
 
     // Exact links include archived editions. A bare venue prefers the next listed deadline
     // and falls back to its newest archived edition when no cycle is listed.
-    function findEntry(hash) {
+    function findEntry(hash, now = Date.now()) {
       const key = hash.slice(1).toLowerCase();
-      const entries = sorted();
+      const entries = sorted(now);
       return [...entries, ...ARCHIVE].find((d) => slug(nameOf(d)) === key)
         ?? entries.find((d) => `${key}-`.startsWith(`${slug(d.conf)}-`))
         ?? ARCHIVE.find((d) => slug(d.conf) === key);
@@ -411,7 +420,7 @@
         document.title = LIST_TITLE;
         if (current) {
           window.scrollTo(0, listScroll);
-          document.querySelector(`a[href="#${slug(nameOf(current))}"]`).focus();
+          document.querySelector(`a[href="${fragmentOf(current)}"]`).focus();
         }
         current = null;
         return;
@@ -425,34 +434,53 @@
       $('b-name').textContent = nameOf(entry);
       $('b-desc').textContent = entry.desc;
       const localTime = `${day} (${weekday}) ${hm} KST`;
-      $('b-date').textContent = entry.dateStr ? (entry.estimated ? '~ ' : '') + entry.dateStr : localTime;
+      $('b-date').textContent = entry.dateStr ? dateOf(entry) : localTime;
       $('b-est').hidden = !entry.estimated;
       $('b-kst').hidden = !entry.dateStr;
       $('b-kst').textContent = localTime;
       $('b-details').hidden = !entry.confUrl;
       if (entry.confUrl) {
-        $('b-meta').textContent = `${entry.confDates} · BK21+ IF ${entry.bk}`;
+        $('b-meta').textContent = metaOf(entry);
         $('b-site').href = entry.confUrl;
       }
       window.scrollTo(0, 0);
       tick();
     }
 
+    function updateRows(now) {
+      let reorder = false;
+      for (const [entry, { row, left }] of rows) {
+        const diff = entry.when - now;
+        const status = classify(diff);
+        if (!row.parentNode || row.classList.contains('passed') !== (status === 'passed')) reorder = true;
+        row.className = `row ${status}`;
+        left.textContent = fmtLeft(diff);
+      }
+      if (!reorder) return;
+      // Only move rows that changed position. Leave the list header and keyboard focus intact.
+      const list = $('list');
+      const focused = document.activeElement;
+      let next = null;
+      for (const entry of sorted(now).reverse()) {
+        const { row } = rows.get(entry);
+        if (row.parentNode !== list || row.nextElementSibling !== next) list.insertBefore(row, next);
+        next = row;
+      }
+      if (focused && focused !== document.activeElement) focused.focus({ preventScroll: true });
+    }
+
     function tick() {
       const now = Date.now();
       const { day, time } = kst(now);
       document.querySelectorAll('.now').forEach((p) => { p.textContent = `Now ${day}, ${time} KST`; });
-      document.querySelectorAll('[data-when]').forEach((row) => {
-        const diff = row.dataset.when - now;
-        row.className = `row ${classify(diff)}`;
-        row.querySelector('.left').textContent = fmtLeft(diff);
-      });
+      updateRows(now);
       if (!current) return;
       const diff = ARCHIVE.includes(current) ? 0 : current.when - now;
       $('big').className = `big ${classify(diff)}`;
       $('b-units').hidden = diff <= 0;
       $('b-closed').hidden = diff > 0;
-      document.querySelectorAll('.n').forEach((el, i) => { el.textContent = pad(split(diff)[i]); });
+      const units = split(Math.max(0, diff));
+      document.querySelectorAll('.n').forEach((el, i) => { el.textContent = pad(units[i]); });
     }
 
     render();
